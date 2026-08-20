@@ -1,0 +1,26 @@
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile.fastapi
+    image: vijaykrishna5436/rag-fastapi:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./rag/vectorstore:/app/rag/vectorstore
+      - ./rag/data:/app/rag/data
+    environment:
+      # host.docker.internal lets the container talk to your Windows host machine
+      - OLLAMA_HOST=http://host.docker.internal:11434
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    image: vijaykrishna5436/rag-streamlit:latest
+    ports:
+      - "8502:8501"
+    environment:
+      - API_URL=http://fastapi:8000/query
+    depends_on:
+      - fastapi
